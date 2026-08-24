@@ -1,0 +1,48 @@
+{
+  "components": [
+    {
+      "id": "in",
+      "provider": "webhook",
+      "config": {}
+    },
+    {
+      "id": "logistics_agent",
+      "provider": "llm_openai",
+      "config": {
+        "model": "gpt-4o-mini",
+        "system_prompt": "You are the Logistics Agent. Analyze candidate stays, travel times, opening hours, and transport feasibility."
+      }
+    },
+    {
+      "id": "culinary_agent",
+      "provider": "llm_openai",
+      "config": {
+        "model": "gpt-4o-mini",
+        "system_prompt": "You are the Culinary Agent. Select restaurants matched strictly to dietary preferences and local food culture."
+      }
+    },
+    {
+      "id": "supervisor",
+      "provider": "llm_openai",
+      "config": {
+        "model": "gpt-4o-mini",
+        "system_prompt": "You are the Supervisor Agent. Coordinate the Logistics and Culinary agents to generate a temporally and geographically sequenced itinerary. If information is missing or ambiguous, output a clarification request."
+      },
+      "input": [
+        { "lane": "text", "from": "in" }
+      ],
+      "control": [
+        { "invoke": "logistics_agent" },
+        { "invoke": "culinary_agent" }
+      ]
+    },
+    {
+      "id": "out",
+      "provider": "response",
+      "config": { "laneName": "text" },
+      "input": [
+        { "lane": "text", "from": "supervisor" }
+      ]
+    }
+  ]
+}
